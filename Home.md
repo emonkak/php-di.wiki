@@ -37,7 +37,6 @@ emonkak/di は依存の解決を3つのフェーズに分解して行います�
 実際のコードで表すと以下のようになります。
 
 ```php
-<?php
 // Initialize the container.
 $container = Container::create();
 
@@ -124,7 +123,7 @@ use Emonkak\Di\InjectionPolicy\DefaultInjectionPolicy;
 
 $container = Container::create();
 
-// 上記は以下と等価です
+// 上記は以下のコードと等価
 $container = new Container(
     new DefaultInjectionPolicy(),
     new \ArrayObject(),
@@ -165,9 +164,9 @@ class Bar
 
 依存性注入の方針は `InjectionPolicyInterface` で表され、*Container* のコンストラクター経由で設定できます。
 
-`InjectionPolicyInterface` の実装としてはデフォルトの `Emonkak\Di\InjectionPolicy\DefaultInjectionPolicy` と、
-[doctrine/annotations](https://github.com/doctrine/annotations) によるアノテーションを利用する `Emonkak\Di\Injection\AnnotationInjectionPolicy` が提供されます。
-`AnnotationInjectionPolicy` でアノテーションが見つからない場合には、処理はデフォルトの `InjectionPolicyInterface` にフォールバックされます(明示的に設定しなければ `DefaultInjectionPolicy` に)。
+`InjectionPolicyInterface` の実装としてはデフォルトの [`Emonkak\Di\InjectionPolicy\DefaultInjectionPolicy`](https://github.com/emonkak/php-di/blob/master/src/InjectionPolicy/DefaultInjectionPolicy.php) と、
+[doctrine/annotations](https://github.com/doctrine/annotations) によるアノテーションを利用する [`Emonkak\Di\Injection\AnnotationInjectionPolicy`](https://github.com/emonkak/php-di/blob/master/src/InjectionPolicy/AnnotationInjectionPolicy.php) が提供されます。
+`AnnotationInjectionPolicy` でアノテーションが見つからない場合には、処理はデフォルトの `InjectionPolicyInterface` にフォールバックされます(明示的に設定しなければ `DefaultInjectionPolicy` にフォールバック)。
 
 `InjectionPolicyInterface` は以下のメソッドを持ちます。
 
@@ -210,8 +209,8 @@ class Bar
 
     `DefaultInjectionPolicy` ではクラス名の type annotation が付いていればそのクラス名を返し、無ければパラメータ名の頭に `$` を付けた文字列を返します(例：`$foo`)。
 
-    `AnnotationInjectionPolicy` ではメソッドに付いた `Emonkak\Di\Annotation\Qualifier` アノテーションから依存する値を示す文字列を返します。
-    関数に付いたアノテーションについてはサポートされないので無視される点に注意して下さい。
+    `AnnotationInjectionPolicy` ではメソッドに対する `Emonkak\Di\Annotation\Qualifier` アノテーションから依存する値を示す文字列を返します。
+    関数に対するアノテーションについてはサポートされないので単に無視される点に注意して下さい。
 
     ```php
     /**
@@ -240,7 +239,7 @@ class Bar
     private $foo;
     ```
 
-- `string getScope(\ReflectionClass $param)`
+- `ScopeInterface getScope(\ReflectionClass $param)`
 
     そのクラスがどのようなスコープを持っているかを返します。
     スコープとは値の有効範囲で、*Container* において唯一のインスタンスを生成する `Emonkak\Di\Scope\SingletonScope` と、その都度インスタンスを生成する `Emonkak\Di\Scope\PrototypeScope` が提供されます。
@@ -294,7 +293,7 @@ assert($foo1 === $foo2);
 
 インスタンスを生成するファクトリを登録するには `AbstractContainer::factory()` を利用します。
 ファクトリとして無名関数を登録した場合には、シリアライズ時に [jeremeamia/super_closure](https://github.com/jeremeamia/super_closure) が利用されます。
-これには、PHPコードのパースが必要になるのでパフォーマンスの面で不利です。
+これにはPHPコードのパースが必要になるのでパフォーマンスの面で不利です。
 気になる場合は無名関数を使用しないことを推奨します。
 
 ```php
@@ -352,11 +351,11 @@ $container->set(Foo::class, $foo);
 assert($foo === $container->get(Foo::class));
 ```
 
-### 依存の定義をまとめて登録する
+### 依存の定義をまとめる
 
 依存の定義をまとめて行うためのインターフェイスとして [`Emonkak\Di\ContainerConfiguratorInterface`](https://github.com/emonkak/php-di/blob/master/src/ContainerConfiguratorInterface.php) が提供されます。
 これは `AbstractContainer` を受け取る `configure()` メソッドを提供するインターフェイスで、
-このメソッドでコンテナへ依存の登録を行うことを想定しています。
+このメソッドでコンテナへ依存の定義(*Definition*)を登録を行うことを想定しています。
 
 ```php
 use Emonkak\Di\AbstractContainer;
@@ -387,7 +386,7 @@ assert($foo instanceof FooInterface);
 キャッシュを有効にすることでパフォーマンスが約5倍に向上するからです(処理系によって大きく異なります)。
 
 キャッシュの実装としては、APCを利用してキャッシュする `Emonkak\Di\Cache\ApcCache` と、ファイルシステム上にキャッシュする `Emonkak\Di\Cache\FileSystemCache` が提供されます。
-パフォーマンス上APCの方が有利なのでこちらを推奨します。
+パフォーマンス上APCの方が有利なのでこちらが推奨されます。
 
 キャッシュを利用する際には、キャッシュのバージョニングが重要です。
 コード変更があった時にキャッシュが更新されないと依存が誤って解決されてしまい、深刻なエラーが発生ことがあるからです。
