@@ -1,4 +1,4 @@
-# emonkak/di
+# Emonkak/Di
 
 emonkak/d1 は Dependency Injection(DI) を実現するためのいわゆるDIコンテナを提供するフレームワークです。
 [brick/di](https://github.com/brick/di) と [guice](https://github.com/google/guice) にインスパイアされて作成しました。
@@ -407,6 +407,7 @@ $container = new Container(
 ## Benchmarks
 
 以下はベンチマークの結果です。
+
 https://travis-ci.org/emonkak/php-di/jobs/96718989
 
 APCのキャッシュを有効することで、比較的高速に動作することがわかります。
