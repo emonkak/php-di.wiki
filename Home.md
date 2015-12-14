@@ -3,6 +3,51 @@
 emonkak/d1 は Dependency Injection(DI) を実現するためのいわゆるDIコンテナを提供するフレームワークです。
 [brick/di](https://github.com/brick/di) と [guice](https://github.com/google/guice) にインスパイアされて作成しました。
 
+## Requirements
+
+- PHP 5.4 or higher
+- HHVM
+
+## Getting Started
+
+[Composer](https://getcomposer.org/) を利用してインストールします。
+
+```
+$ composer require emonkak/di
+```
+
+以下は実際に動作するコード例です。
+
+```php
+<?php
+use Emonkak\Di\Cache\ApcCache;
+use Emonkak\Di\Container;
+
+// デフォルト実装
+$container = Container::create();
+
+// `Foo` の依存を解決して値を実体化する
+$foo = $container->get(Foo::class);
+
+assert($foo instanceof Foo);
+assert($foo->bar instanceof Bar);
+assert($foo->bar->baz instanceof Baz);
+assert($foo->baz instanceof Baz);
+
+class Foo {
+    function __construct(Bar $bar, Baz $baz) {
+        $this->bar = $bar;
+        $this->baz = $baz;
+    }
+}
+class Bar {
+    function __construct(Baz $baz) {
+        $this->baz = $baz;
+    }
+}
+class Baz {}
+```
+
 ## Architecture
 
 emonkak/di は依存の解決を3つのフェーズに分解して行います。
@@ -48,46 +93,6 @@ $dependency = $container->resolve(FooInterface::class);
 
 // Materializing Phase: Materialize `FooInterface` dependency.
 $value = $container->materialize($dependency);  // => `FooInterface` instance
-```
-
-## Getting Started
-
-[Composer](https://getcomposer.org/) を利用して以下のコマンドでインストールします。
-
-```
-$ composer install emonkak/di
-```
-
-以下は実際に動作するコード例です。
-
-```php
-<?php
-use Emonkak\Di\Cache\ApcCache;
-use Emonkak\Di\Container;
-
-// デフォルト実装
-$container = Container::create();
-
-// `Foo` の依存を解決して値を実体化する
-$foo = $container->get(Foo::class);
-
-assert($foo instanceof Foo);
-assert($foo->bar instanceof Bar);
-assert($foo->bar->baz instanceof Baz);
-assert($foo->baz instanceof Baz);
-
-class Foo {
-    function __construct(Bar $bar, Baz $baz) {
-        $this->bar = $bar;
-        $this->baz = $baz;
-    }
-}
-class Bar {
-    function __construct(Baz $baz) {
-        $this->baz = $baz;
-    }
-}
-class Baz {}
 ```
 
 ## How to use
@@ -383,7 +388,7 @@ assert($foo instanceof FooInterface);
 ### プロダクションで利用する
 
 プロダクションで利用する場合には依存(*Dependency*)のキャッシュをすることを推奨します。
-キャッシュを有効にすることでパフォーマンスが約5倍に向上するからです(処理系によって大きく異なります)。
+キャッシュを有効にすることでパフォーマンスが約5倍に向上します(処理系によって違いはあります)。
 
 キャッシュの実装としては、APCを利用してキャッシュする `Emonkak\Di\Cache\ApcCache` と、ファイルシステム上にキャッシュする `Emonkak\Di\Cache\FileSystemCache` が提供されます。
 パフォーマンス上APCの方が有利なのでこちらが推奨されます。
@@ -403,10 +408,8 @@ $container = new Container(
     new \ArrayObject()
 );
 ```
+
 ## Benchmarks
 
-以下はベンチマークの結果です。
-
-https://travis-ci.org/emonkak/php-di/jobs/96718989
-
-APCのキャッシュを有効することで、比較的高速に動作することがわかります。
+Travis CIの[ビルド結果](https://travis-ci.org/emonkak/php-di/jobs/96718989)からベンチマークの結果を参照できます。
+比較対象のライブラリよりも概ね高速ですが、APCのキャッシュを有効することでさらにパフォーマンスが向上していることがわかります。
