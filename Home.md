@@ -1,7 +1,7 @@
-# Emonkak/Di
+# Emonkak\Di
 
-emonkak/d1 は Dependency Injection(DI) を実現するためのいわゆるDIコンテナを提供するフレームワークです。
-[brick/di](https://github.com/brick/di) と [guice](https://github.com/google/guice) にインスパイアされて作成しました。
+emonkak/di は Dependency Injection(DI) を実現するためのいわゆるDIコンテナを提供するフレームワークです。
+[brick/di](https://github.com/brick/di) と [Guice](https://github.com/google/guice) にインスパイアされて作成しました。
 
 ## Requirements
 
@@ -412,5 +412,5 @@ $container = new Container(
 ## Benchmarks
 
 Travis CIの[ビルド結果](https://travis-ci.org/emonkak/php-di/builds/96996888)からベンチマーク結果を参照できます。
-このベンチマークで比較したライブラリの中では **Emonkak/Di** は [Pimple](http://pimple.sensiolabs.org/) に次いで高速でした。
-APCのキャッシュを使った場合には **Pimple** を上回るパフォーマンスを発揮しています。
+このベンチマークで比較したライブラリの中では emonkak/di は [Pimple](http://pimple.sensiolabs.org/) に次いで高速でした。
+APCのキャッシュを使った場合には Pimple を上回るパフォーマンスを発揮しています。
