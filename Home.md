@@ -411,5 +411,6 @@ $container = new Container(
 
 ## Benchmarks
 
-Travis CIの[ビルド結果](https://travis-ci.org/emonkak/php-di/jobs/96718989)からベンチマークの結果を参照できます。
-比較対象のライブラリよりも概ね高速ですが、APCのキャッシュを有効することでさらにパフォーマンスが向上していることがわかります。
+Travis CIの[ビルド結果](https://travis-ci.org/emonkak/php-di/builds/96996888)からベンチマーク結果を参照できます。
+このベンチマークで比較したライブラリの中では **Emonkak/Di** は [Pimple](http://pimple.sensiolabs.org/) に次いで高速でした。
+APCのキャッシュを使った場合には **Pimple** を上回るパフォーマンスを発揮しています。
